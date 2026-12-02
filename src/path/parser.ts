@@ -235,23 +235,34 @@ export abstract class Parser {
   }
 
   raiseForNotComparable(token: Token, expr: Expression): void {
-    if (this.isQueryExpression(expr) && !this.isSingularQuery(expr)) {
-      throw new JSONPathTypeError("non-singular query is not comparable", token, this.source);
-    }
-
-    if (expr.kind !== FUNCTION_EXPRESSION) {
+    if (this.isQueryExpression(expr)) {
+      if (!this.isSingularQuery(expr)) {
+        throw new JSONPathTypeError("non-singular query is not comparable", token, this.source);
+      }
       return;
     }
 
-    const name = expr.name;
-    const func = this.env.functions[name];
+    if (expr.kind === FUNCTION_EXPRESSION) {
+      const name = expr.name;
+      const func = this.env.functions[name];
 
-    if (!func) {
-      throw new JSONPathNameError(`unknown function '${name}'`, token, this.source);
+      if (!func) {
+        throw new JSONPathNameError(`unknown function '${name}'`, token, this.source);
+      }
+
+      if (func.returnType !== VALUE_TYPE) {
+        throw new JSONPathTypeError(`result of ${name}() is not comparable`, token, this.source);
+      }
+
+      return;
     }
 
-    if (func.returnType !== VALUE_TYPE) {
-      throw new JSONPathTypeError(`result of ${name}() is not comparable`, token, this.source);
+    if (expr.kind === CURRENT_KEY_EXPRESSION) {
+      return;
+    }
+
+    if (!this.isLiteralExpression(expr)) {
+      throw new JSONPathSyntaxError("expression is not comparable", token, this.source);
     }
   }
 

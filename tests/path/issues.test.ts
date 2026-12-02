@@ -5,6 +5,7 @@ import {
   findIter,
   JSONPathQuery,
   JSONPathSyntaxError,
+  JSONPathTypeError,
 } from "../../src/json-p3.js";
 
 describe("issues", () => {
@@ -63,5 +64,20 @@ describe("issues", () => {
     expect(findAll("$[?@ > false]", [0, 1, true, false])).toStrictEqual([]);
     expect(findAll("$[?@ < true]", [0, 1, true])).toStrictEqual([]);
     expect(findAll("$[?@ >= 0]", [true, false, 0])).toStrictEqual([0]);
+  });
+
+  test("python jsonpath rfc9535 issue 39", () => {
+    expect(() => compile("$[?@ == -01]")).toThrow(JSONPathSyntaxError);
+    expect(() => compile("$[?@ == -00.5]")).toThrow(JSONPathSyntaxError);
+    expect(() => compile("$[?@ == -01e1]")).toThrow(JSONPathSyntaxError);
+  });
+
+  test("python jsonpath rfc9535 issue 40", () => {
+    expect(findAll("$.a中", { a中: 1 })).toStrictEqual([1]);
+    expect(findAll("$['a中']", { a中: 1 })).toStrictEqual([1]);
+  });
+
+  test("python jsonpath rfc9535 issue 42", () => {
+    expect(() => compile("$[?!length(@)]")).toThrow(JSONPathTypeError);
   });
 });

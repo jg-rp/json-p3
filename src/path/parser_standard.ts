@@ -9,6 +9,7 @@ import {
   FILTER_SELECTOR,
   FUNCTION_EXPRESSION,
   GE_EXPRESSION,
+  GROUP_EXPRESSION,
   GT_EXPRESSION,
   INDEX_SELECTOR,
   KEY_SELECTOR,
@@ -72,6 +73,16 @@ const INFIX_OPERATORS: Map<TokenKind, boolean> = new Map([
   [Tokens.NE, true],
   [Tokens.OR, false],
 ]);
+
+const PREFIX_KINDS: Set<number> = new Set([
+  ABSOLUTE_QUERY_EXPRESSION,
+  RELATIVE_QUERY_EXPRESSION,
+  GROUP_EXPRESSION,
+  FUNCTION_EXPRESSION,
+]);
+
+const reInt = /^-?([1-9][0-9]*|0)([eE]\+?[0-9]+)?$/;
+const reFloat = /^(-?([1-9][0-9]*|0)\.[0-9]+(?:[eE][+-]?[0-9]+)?|-?([1-9][0-9]*|0)[eE]-[0-9]+)$/;
 
 export class StandardParser extends Parser {
   override parse(): Segment[] {
@@ -509,11 +520,21 @@ export class StandardParser extends Parser {
   parsePrefixExpression(): Expression {
     const token = this.eat(Tokens.EXCLAMATION);
     const expr = this.parseFilterExpression(PRECEDENCE_PREFIX);
+    this.raiseForNotCompared(expr.token, expr);
+
+    if (!PREFIX_KINDS.has(expr.kind)) {
+      throw new JSONPathSyntaxError(
+        "logical not op must be followed by a query, function or group expression",
+        token,
+        this.source,
+      );
+    }
+
     return { kind: NOT_EXPRESSION, token: span(token, expr.token), right: expr };
   }
 
   parseGroupedExpression(): Expression {
-    this.eat(Tokens.LEFT_PAREN);
+    const token = this.eat(Tokens.LEFT_PAREN);
 
     if (this.kind() === Tokens.RIGHT_PAREN) {
       throw new JSONPathSyntaxError("empty paren expression", this.current(), this.source);
@@ -527,7 +548,7 @@ export class StandardParser extends Parser {
     }
 
     this.eat(Tokens.RIGHT_PAREN, "unbalanced brackets");
-    return expr;
+    return { kind: GROUP_EXPRESSION, token, expr };
   }
 
   parseFunctionExpression(): FunctionExpression {
@@ -565,7 +586,7 @@ export class StandardParser extends Parser {
     const token = this.next();
     const value = this.tokenValue(token);
 
-    if (value.startsWith("0") && value.length > 1) {
+    if (!value.match(reInt)) {
       throw new JSONPathSyntaxError(`invalid integer '${value}'`, token, this.source);
     }
 
@@ -582,7 +603,7 @@ export class StandardParser extends Parser {
     const token = this.next();
     const value = this.tokenValue(token);
 
-    if (value.startsWith("0") && value[1] !== ".") {
+    if (!value.match(reFloat)) {
       throw new JSONPathSyntaxError(`invalid float '${value}'`, token, this.source);
     }
 

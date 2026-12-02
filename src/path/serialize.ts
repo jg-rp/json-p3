@@ -9,6 +9,7 @@ import {
   FILTER_SELECTOR,
   FUNCTION_EXPRESSION,
   GE_EXPRESSION,
+  GROUP_EXPRESSION,
   GT_EXPRESSION,
   INDEX_SELECTOR,
   KEY_SELECTOR,
@@ -141,6 +142,7 @@ const PRECEDENCE_LOWEST = 1;
 const PRECEDENCE_LOGICAL_OR = 4;
 const PRECEDENCE_LOGICAL_AND = 5;
 const PRECEDENCE_PREFIX = 7;
+const PRECEDENCE_HIGHEST = 9;
 
 function serializeExpression(
   expression: Expression,
@@ -204,6 +206,9 @@ function serializeExpression(
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
       return `${left} >= ${right}`;
+
+    case GROUP_EXPRESSION:
+      return serializeExpression(expression.expr, PRECEDENCE_HIGHEST, shorthand);
 
     case ABSOLUTE_QUERY_EXPRESSION:
       return "$" + expression.segments.map((s) => serializeSegment(s, shorthand)).join("");

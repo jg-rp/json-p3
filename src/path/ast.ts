@@ -101,7 +101,8 @@ export type Expression =
   | NullExpression
   | OrExpression
   | RelativeQueryExpression
-  | StringExpression;
+  | StringExpression
+  | GroupExpression;
 
 export const ABSOLUTE_QUERY_EXPRESSION = 11 as const;
 export const AND_EXPRESSION = 12 as const;
@@ -120,6 +121,7 @@ export const NULL_EXPRESSION = 24 as const;
 export const OR_EXPRESSION = 25 as const;
 export const RELATIVE_QUERY_EXPRESSION = 26 as const;
 export const STRING_EXPRESSION = 27 as const;
+export const GROUP_EXPRESSION = 28 as const;
 
 export type AbsoluteQueryExpression = {
   kind: 11;
@@ -228,4 +230,10 @@ export type StringExpression = {
   kind: 27;
   token: Token;
   value: string;
+};
+
+export type GroupExpression = {
+  kind: 28;
+  token: Token;
+  expr: Expression;
 };

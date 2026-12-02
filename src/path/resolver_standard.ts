@@ -12,6 +12,7 @@ import {
   FILTER_SELECTOR,
   FUNCTION_EXPRESSION,
   GE_EXPRESSION,
+  GROUP_EXPRESSION,
   GT_EXPRESSION,
   INDEX_SELECTOR,
   KEY_SELECTOR,
@@ -451,6 +452,9 @@ export class StandardResolver extends Resolver {
         left = this.evaluateExpression(expr.left, currentKey, currentValue, lazy);
         right = this.evaluateExpression(expr.right, currentKey, currentValue, lazy);
         return this.lt(right, left) || this.eq(left, right);
+
+      case GROUP_EXPRESSION:
+        return this.evaluateExpression(expr.expr, currentKey, currentValue, lazy);
 
       case ABSOLUTE_QUERY_EXPRESSION:
         if (lazy) {

@@ -6,6 +6,12 @@
 
 - Added the `escapeAnchors` argument to `RegexFunctionOptions`. `escapeAnchors` is `false` by default, and will continue to be until at least the next major release. For strict compatibility with I-Regexp (RFC 9485), set `escapeAnchors` to `true`.
 
+- Fixed detection of incomparable JSONPath filter expressions. Previously we would allow a parenthesized expression as an operand in a comparison expression. Now we raise a `JSONPathSyntaxError`.
+
+- Fixed parsing of the logical not op in JSONPath filter expressions. We now limit `!` operands to query, group and function expressions (with a value return type).
+
+- Fixed validation of integer and float literals in JSONPath filter expressions. Previously we weren't handling leading zeros correctly when an exponent was given.
+
 ## Version 3.0.3
 
 **Fixes**

@@ -46,6 +46,7 @@ export type IndexSelector = {
   kind: 4;
   token: Token;
   value: number;
+  singularSafe: boolean;
 };
 
 export type KeySelector = {
@@ -69,6 +70,7 @@ export type NameSelector = {
   kind: 8;
   token: Token;
   value: string;
+  singularSafe: boolean;
 };
 
 export type SliceSelector = {

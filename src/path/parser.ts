@@ -293,7 +293,11 @@ export abstract class Parser {
       }
 
       const selector = selectors[0];
-      if (selector && (selector.kind === NAME_SELECTOR || selector.kind === INDEX_SELECTOR)) {
+      if (
+        selector &&
+        (selector.kind === NAME_SELECTOR || selector.kind === INDEX_SELECTOR) &&
+        selector.singularSafe
+      ) {
         continue;
       }
 

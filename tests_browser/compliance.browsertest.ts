@@ -1,6 +1,6 @@
 import type { JSONValue } from "json-p3";
 
-import { JSONPathEnvironment, JSONPathError } from "json-p3";
+import { JSONPathEnvironment, JSONPathError, jsonpath } from "json-p3";
 import { describe, test, expect } from "vitest";
 
 type Case = {
@@ -19,6 +19,11 @@ import cts from "../cts/cts.json";
 const validQueries = cts.tests.filter((c: Case) => !c.invalid_selector);
 
 const env = new JSONPathEnvironment();
+env.functions["match"] = new jsonpath.functions.Match({ escapeAnchors: true, iRegexpCheck: true });
+env.functions["search"] = new jsonpath.functions.Search({
+  escapeAnchors: true,
+  iRegexpCheck: true,
+});
 
 describe("compliance test suite", () => {
   test.each<Case>(cts.tests)(

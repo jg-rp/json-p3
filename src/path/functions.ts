@@ -45,7 +45,8 @@ export class Length implements FilterFunction {
   readonly returnType = VALUE_TYPE;
 
   public call(value: unknown): number | typeof Nothing {
-    if (isArray(value) || isString(value)) return value.length;
+    if (isArray(value)) return value.length;
+    if (isString(value)) return Array.from(value).length;
     if (isPlainObject(value)) return Object.keys(value).length;
     return Nothing;
   }

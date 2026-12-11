@@ -109,8 +109,36 @@ export abstract class Resolver {
       }
     }
 
-    if ((isString(left) && isString(right)) || (isNumber(left) && isNumber(right)))
+    if (isString(left) && isString(right)) {
+      return this.compareByCodePoint(left, right) < 0;
+    }
+
+    if (isNumber(left) && isNumber(right)) {
       return left < right;
+    }
+
     return false;
+  }
+
+  // See https://github.com/tc39/proposal-compare-strings-by-codepoint
+  compareByCodePoint(left: string, right: string): number {
+    const itLeft = left[Symbol.iterator]();
+    const itRight = right[Symbol.iterator]();
+
+    while (true) {
+      const a = itLeft.next();
+      const b = itRight.next();
+
+      if (a.done && b.done) return 0;
+      if (a.done) return -1;
+      if (b.done) return 1;
+
+      const codePointA = a.value.codePointAt(0);
+      const codePointB = b.value.codePointAt(0);
+
+      if (codePointA !== undefined && codePointB !== undefined && codePointA !== codePointB) {
+        return codePointA - codePointB;
+      }
+    }
   }
 }

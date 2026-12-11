@@ -1,6 +1,6 @@
 # JSON P3 Change Log
 
-## Version 3.1.0 (unreleased)
+## Version 3.1.0
 
 - Removed the `iregexp-check` dependency in favour of our own `checkIRegexp` and `mapIRegexp` functions.
 

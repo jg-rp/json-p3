@@ -2,6 +2,26 @@
 
 This page provides a short introduction to JSONPath syntax. We follow [RFC 9535](https://datatracker.ietf.org/doc/html/rfc9535) closely and test against the [JSONPath Compliance Test Suite](https://github.com/jsonpath-standard/jsonpath-compliance-test-suite).
 
+:::info[I-Regexp and the `match` and `search` functions.]
+According to I-Regexp (RFC 9485) - which is used by JSONPath's standard `match` and `search` functions - `^` and `$` must be treated as normal characters when they appear outside character classes, not anchors.
+
+The default behavior of JSON P3 version 3 an earlier is to treat `^` and `$` as anchors, deviating from the JSONPath standard. Version 4 (unreleased) will change the default to follow the spec.
+
+JSON P3 version 3.1.0 added the `escapeAnchors` argument to `RegexFunctionOptions` for controlling `^` and `$` behavior in regular expression patterns. This example shows how you can opt-in to strict I-Regexp compliance now.
+
+```js
+import { JSONPathEnvironment, jsonpath } from "json-p3";
+
+const env = new JSONPathEnvironment();
+const regexpOptions = { escapeAnchors: true };
+env.functions["match"] = new jsonpath.functions.Match(regexpOptions);
+env.functions["search"] = new jsonpath.functions.Search(regexpOptions);
+
+const result = env.findAll("$.foo.bar", { foo: { bar: 42 } });
+```
+
+:::
+
 ## JSONPath Terminology
 
 Think of a JSON document as a tree, objects and arrays can contain other objects, arrays, or scalar values. Each of these (object, array, or scalar) is a _node_ in the tree. The outermost object or array is called the _root_ node.

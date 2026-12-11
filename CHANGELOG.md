@@ -12,6 +12,12 @@
 
 - Fixed validation of integer and float literals in JSONPath filter expressions. Previously we weren't handling leading zeros correctly when an exponent was given.
 
+- Fixed validation of JSONPath singular queries containing whitespace between brackets and a name or index selector. Whitespace is not allowed when using bracket notation in singular queries. We now throw a `JSONPathTypeError` in such cases.
+
+- Fixed the JSONPath `length()` function to count Unicode "characters", not UTF-16 code units.
+
+- Fixed JSONPath comparison operators to order strings by Unicode code point, not UTF-16 code units.
+
 ## Version 3.0.3
 
 **Fixes**

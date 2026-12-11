@@ -157,7 +157,10 @@ export class StandardParser extends Parser {
 
     switch (token.kind) {
       case Tokens.WORD:
-        return [[{ kind: NAME_SELECTOR, token, value: this.tokenValue(token) }], token];
+        return [
+          [{ kind: NAME_SELECTOR, token, value: this.tokenValue(token), singularSafe: true }],
+          token,
+        ];
 
       case Tokens.ASTERISK:
         return [[{ kind: WILDCARD_SELECTOR, token }], token];
@@ -190,24 +193,27 @@ export class StandardParser extends Parser {
     const selectors: Selector[] = [];
 
     loop: for (;;) {
-      this.skip(Tokens.TRIVIA);
+      const ws = this.skip(Tokens.TRIVIA);
 
       switch (this.kind()) {
         case Tokens.RIGHT_BRACKET:
           break loop;
 
         case Tokens.INT:
-          selectors.push(this.parseIndexOrSlice());
+          selectors.push(this.parseIndexOrSlice(ws));
           break;
 
         case Tokens.DOUBLE_QUOTED_STRING:
         case Tokens.DOUBLE_QUOTED_ESC_STRING:
         case Tokens.SINGLE_QUOTED_STRING:
         case Tokens.SINGLE_QUOTED_ESC_STRING:
+          const nameToken = this.next();
+          const singularSafe = !ws && this.kind() !== Tokens.TRIVIA;
           selectors.push({
             kind: NAME_SELECTOR,
             token: this.current(),
-            value: this.decodeStringLiteral(this.next()),
+            value: this.decodeStringLiteral(nameToken),
+            singularSafe,
           });
           break;
 
@@ -305,14 +311,15 @@ export class StandardParser extends Parser {
     return [selectors, this.next()];
   }
 
-  parseIndexOrSlice(): Selector {
+  parseIndexOrSlice(leadingWhitespace: boolean): Selector {
     const token = this.eat(Tokens.INT);
     const startIndex = this.parseInt(token);
 
-    this.skip(Tokens.TRIVIA);
+    const ws = this.skip(Tokens.TRIVIA);
 
     if (this.kind() !== Tokens.COLON) {
-      return { kind: INDEX_SELECTOR, token, value: startIndex };
+      const singularSafe = !leadingWhitespace && !ws;
+      return { kind: INDEX_SELECTOR, token, value: startIndex, singularSafe };
     }
 
     let end: number | undefined = undefined;

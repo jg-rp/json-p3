@@ -4,6 +4,7 @@ import type { JSONValue } from "../../src/types.js";
 
 import { JSONPathEnvironment } from "../../src/path/environment.js";
 import { JSONPathError } from "../../src/path/errors.js";
+import { Match, Search } from "../../src/path/functions.js";
 
 type Case = {
   name: string;
@@ -25,6 +26,8 @@ const cts = JSON.parse(
 const validQueries = cts.tests.filter((c: Case) => !c.invalid_selector);
 
 const env = new JSONPathEnvironment();
+env.functions["match"] = new Match({ escapeAnchors: true, iRegexpCheck: true });
+env.functions["search"] = new Search({ escapeAnchors: true, iRegexpCheck: true });
 
 describe("compliance test suite", () => {
   test.each<Case>(cts.tests)(

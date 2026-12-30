@@ -80,4 +80,13 @@ describe("issues", () => {
   test("python jsonpath rfc9535 issue 42", () => {
     expect(() => compile("$[?!length(@)]")).toThrow(JSONPathTypeError);
   });
+
+  test("python jsonpath rfc9535 issue 52", () => {
+    expect(compile("$[?!(@.a == 1)]").canonicalPath()).toStrictEqual("$[?!(@['a'] == 1)]");
+    expect(compile("$[?!(@.a != 1)]").canonicalPath()).toStrictEqual("$[?!(@['a'] != 1)]");
+    expect(compile("$[?!(@.a < 1)]").canonicalPath()).toStrictEqual("$[?!(@['a'] < 1)]");
+    expect(compile("$[?!(@.a <= 1)]").canonicalPath()).toStrictEqual("$[?!(@['a'] <= 1)]");
+    expect(compile("$[?!(@.a > 1)]").canonicalPath()).toStrictEqual("$[?!(@['a'] > 1)]");
+    expect(compile("$[?(!(@.a >= 1))]").canonicalPath()).toStrictEqual("$[?!(@['a'] >= 1)]");
+  });
 });

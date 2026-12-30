@@ -141,8 +141,8 @@ function singleShorthandSelector(selector: Selector, prefix: string): string {
 const PRECEDENCE_LOWEST = 1;
 const PRECEDENCE_LOGICAL_OR = 4;
 const PRECEDENCE_LOGICAL_AND = 5;
-const PRECEDENCE_PREFIX = 7;
 const PRECEDENCE_HIGHEST = 9;
+const PRECEDENCE_PREFIX = 10;
 
 function serializeExpression(
   expression: Expression,
@@ -180,32 +180,32 @@ function serializeExpression(
     case EQ_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} == ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} == ${right})` : `${left} == ${right}`;
 
     case NE_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} != ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} != ${right})` : `${left} != ${right}`;
 
     case LT_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} < ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} < ${right})` : `${left} < ${right}`;
 
     case LE_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} <= ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} <= ${right})` : `${left} <= ${right}`;
 
     case GT_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} > ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} > ${right})` : `${left} > ${right}`;
 
     case GE_EXPRESSION:
       left = serializeExpression(expression.left, PRECEDENCE_LOWEST, shorthand);
       right = serializeExpression(expression.right, PRECEDENCE_LOWEST, shorthand);
-      return `${left} >= ${right}`;
+      return precedence > PRECEDENCE_LOWEST ? `(${left} >= ${right})` : `${left} >= ${right}`;
 
     case GROUP_EXPRESSION:
       return serializeExpression(expression.expr, PRECEDENCE_HIGHEST, shorthand);

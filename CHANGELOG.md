@@ -1,5 +1,9 @@
 # JSON P3 Change Log
 
+## Version 3.1.1 (unreleased)
+
+- Fixed serialization of JSONPath queries. Previously we incorrectly removed parentheses following the logical not operator (`!`) when its operand was a comparison expression, resulting in the not operator binding to the left hand side of the comparison. Now we keep parentheses when needed.
+
 ## Version 3.1.0
 
 - Removed the `iregexp-check` dependency in favour of our own `checkIRegexp` and `mapIRegexp` functions.
